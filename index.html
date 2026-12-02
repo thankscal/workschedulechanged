@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>班表三版比對小助手 - 到底改了什麼？</title>
+    <title>班表到底改了什麼？</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.1/font/bootstrap-icons.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -29,7 +29,7 @@
         .version-v1 { background-color: #e9ecef; color: #383d41; }
         .version-v2 { background-color: #cce5ff; color: #004085; }
         .version-v3 { background-color: #d4edda; color: #155724; }
-        .text-diff-block { background: #ffffff; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-left: 5px solid #4361ee; }
+        .text-diff-block { background: #ffffff; border-radius: 12px; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 3px 10px rgba(0,0,0,0.05); border-left: 5px solid #4361ee; scroll-margin-top: 20px; }
         .text-diff-block h5 { margin-bottom: 10px; font-weight: 700; color: #2c3e50; }
         .diff-line { padding: 6px 0; border-bottom: 1px dashed #eaeaea; font-size: 0.95rem; line-height: 1.6; }
         .diff-line:last-child { border-bottom: none; }
@@ -38,32 +38,29 @@
         .tag-added { display: inline-block; background: #d4edda; color: #155724; border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 0.85rem; }
         .tag-removed { display: inline-block; background: #f8d7da; color: #721c24; border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 0.85rem; text-decoration: line-through; }
         .tag-changed { display: inline-block; background: #fff3cd; color: #856404; border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 0.85rem; }
-        .tag-same { display: inline-block; background: #e2e3e5; color: #383d41; border-radius: 6px; padding: 1px 8px; font-weight: 700; font-size: 0.85rem; }
-        .float-copy-btn { position: fixed; top: 20px; right: 20px; z-index: 9999; background-color: #4361ee; color: white; border: none; border-radius: 40px; padding: 8px 16px; font-size: 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-        .float-copy-btn:hover { background-color: #2b4bdf; }
         .copy-notification { position: fixed; bottom: 30px; right: 30px; background-color: #28a745; color: white; padding: 12px 20px; border-radius: 10px; z-index: 1000; opacity: 0; transform: translateY(20px); transition: all 0.3s; }
         .copy-notification.show { opacity: 1; transform: translateY(0); }
         .feature-note { background-color: #fff3cd; border-left: 4px solid #ffc107; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 0.85rem; }
-        .version-section-title { font-size: 1.1rem; font-weight: 800; color: #4361ee; margin: 20px 0 10px 0; padding-bottom: 6px; border-bottom: 3px solid #4361ee; }
         .no-diff-message { text-align: center; padding: 20px; color: #28a745; font-weight: 600; }
         .no-diff-message i { font-size: 2rem; margin-right: 8px; }
-        .collapsible { cursor: pointer; user-select: none; }
-        .collapsible .chevron { transition: transform 0.2s; display: inline-block; }
-        .collapsible.collapsed .chevron { transform: rotate(-90deg); }
-        .collapsible-content { overflow: hidden; transition: max-height 0.3s ease; }
-        .collapsible-content.collapsed { max-height: 0 !important; }
+        .affected-person-link { display: inline-block; background: #eef2ff; border-radius: 12px; padding: 4px 14px; margin: 3px; font-weight: 600; color: #4361ee; text-decoration: none; cursor: pointer; transition: all 0.2s; border: 1px solid #c7d2fe; }
+        .affected-person-link:hover { background: #4361ee; color: #fff; text-decoration: none; }
+        .back-to-top-btn { position: fixed; bottom: 30px; right: 30px; z-index: 9998; width: 50px; height: 50px; border-radius: 50%; background-color: #4361ee; color: white; border: none; box-shadow: 0 4px 12px rgba(67,97,238,0.4); cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 22px; transition: all 0.3s; }
+        .back-to-top-btn:hover { background-color: #2b4bdf; transform: translateY(-3px); }
+        .back-to-top-btn.show { display: flex; }
+        .person-diff-block { scroll-margin-top: 20px; }
         @media (max-width: 768px) {
-            .float-copy-btn { top: 10px; right: 10px; padding: 6px 12px; font-size: 12px; }
             .stat-box { padding: 8px 12px; min-width: 70px; }
             .stat-number { font-size: 1.2rem; }
             .diff-line { font-size: 0.85rem; }
+            .back-to-top-btn { width: 44px; height: 44px; bottom: 20px; right: 20px; font-size: 18px; }
         }
     </style>
 </head>
 <body>
 <div class="container">
     <div class="text-center mb-4">
-        <h1 class="fw-bold text-primary"><i class="bi bi-arrow-left-right"></i> 班表三版比對小助手</h1>
+        <h1 class="fw-bold text-primary"><i class="bi bi-arrow-left-right"></i> 班表到底改了什麼？</h1>
         <p class="text-muted">上傳三個版本的班表，用文字看懂到底改了什麼</p>
     </div>
 
@@ -139,21 +136,31 @@
     <!-- 比對結果 -->
     <div class="result-section" id="resultSection">
         <!-- 摘要統計 -->
-        <div class="diff-summary-card">
+        <div class="diff-summary-card" id="summaryCard">
             <h4><i class="bi bi-bar-chart"></i> 整體摘要</h4>
             <div class="summary-stats" id="summaryStats" style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin: 20px 0;"></div>
             <div id="summaryDetail"></div>
+            <!-- 受影響人員名單 -->
+            <div id="affectedPersonsSection" style="display: none;">
+                <hr class="my-3">
+                <h5><i class="bi bi-people-fill"></i> 本次受影響人員</h5>
+                <p class="text-muted small mb-2">點擊人名可跳至下方該人員的詳細變更位置</p>
+                <div id="affectedPersonsList"></div>
+            </div>
         </div>
         <!-- 文字差異報告 -->
         <div id="textDiffContainer"></div>
     </div>
 </div>
 
+<!-- 回到上面按鈕 -->
+<button class="back-to-top-btn" id="backToTopBtn" title="回到上面"><i class="bi bi-arrow-up"></i></button>
+
 <div class="copy-notification" id="copyNotification"><i class="bi bi-check-circle"></i> 已複製</div>
 
 <script>
     // ============================================================
-    //  班型定義（與原班表小助手一致）
+    //  班型定義
     // ============================================================
     const shiftDescriptions = {
         'K0': '05:00~13:00', 'M': '05:30~13:30', 'M1': '06:00~14:00', 'M2': '06:30~14:30', 'M3': '07:00~15:00',
@@ -283,6 +290,10 @@
     const summaryStats = document.getElementById('summaryStats');
     const summaryDetail = document.getElementById('summaryDetail');
     const textDiffContainer = document.getElementById('textDiffContainer');
+    const affectedPersonsSection = document.getElementById('affectedPersonsSection');
+    const affectedPersonsList = document.getElementById('affectedPersonsList');
+    const backToTopBtn = document.getElementById('backToTopBtn');
+    const summaryCard = document.getElementById('summaryCard');
 
     // ============================================================
     //  事件綁定：上傳區域
@@ -327,7 +338,6 @@
     }
 
     function checkReady() {
-        // 第一版與第二版必填
         if (schedules[1] && schedules[2]) {
             compareBtn.disabled = false;
         } else {
@@ -346,14 +356,12 @@
 
         setTimeout(() => {
             try {
-                // 決定要比對的版本對
                 let pairs = [];
                 pairs.push({ from: 1, to: 2, label: '第一版 → 第二版' });
                 if (schedules[3]) {
                     pairs.push({ from: 2, to: 3, label: '第二版 → 第三版' });
                 }
 
-                // 整體統計
                 let totalStats = { added: 0, removed: 0, changed: 0, same: 0 };
                 let pairResults = [];
 
@@ -369,10 +377,7 @@
                     totalStats.same += result.stats.same;
                 }
 
-                // 渲染摘要
                 renderSummary(totalStats, pairResults);
-
-                // 渲染文字差異報告
                 renderTextDiff(pairResults);
 
                 loadingSpinner.style.display = 'none';
@@ -402,7 +407,7 @@
         let stats = { added: 0, removed: 0, changed: 0, same: 0 };
         let personAdded = [];
         let personRemoved = [];
-        let personDiffs = []; // { name, diffs: [ { date, oldShift, newShift, status } ] }
+        let personDiffs = [];
 
         for (let name of sortedPersons) {
             let oldPerson = oldMap.get(name);
@@ -412,7 +417,6 @@
             let hasDiff = false;
 
             if (!oldPerson && newPerson) {
-                // 新增的人
                 personAdded.push(name);
                 for (let d of allDates) {
                     let newShift = newPerson.shifts[d];
@@ -423,7 +427,6 @@
                     }
                 }
             } else if (oldPerson && !newPerson) {
-                // 消失的人
                 personRemoved.push(name);
                 for (let d of allDates) {
                     let oldShift = oldPerson.shifts[d];
@@ -434,7 +437,6 @@
                     }
                 }
             } else {
-                // 兩邊都有
                 for (let d of allDates) {
                     let oldShift = oldPerson.shifts[d] || null;
                     let newShift = newPerson.shifts[d] || null;
@@ -462,7 +464,6 @@
             }
         }
 
-        // 排序：有差異的人優先，再按姓名
         personDiffs.sort((a, b) => a.name.localeCompare(b.name));
 
         return {
@@ -478,7 +479,7 @@
     }
 
     // ============================================================
-    //  渲染整體摘要
+    //  渲染整體摘要（含受影響人員名單）
     // ============================================================
     function renderSummary(totalStats, pairResults) {
         summaryStats.innerHTML = `
@@ -517,10 +518,55 @@
         }
 
         summaryDetail.innerHTML = detailHtml;
+
+        // 收集所有受影響人員（有差異的人）
+        let affectedSet = new Set();
+        for (let pr of pairResults) {
+            for (let pd of pr.personDiffs) {
+                affectedSet.add(pd.name);
+            }
+        }
+        let affectedList = [...affectedSet].sort((a, b) => a.localeCompare(b));
+
+        if (affectedList.length > 0) {
+            affectedPersonsSection.style.display = 'block';
+            let linksHtml = '';
+            for (let name of affectedList) {
+                // 找到該人員在第一個有差異的版本對中的位置，作為跳轉目標
+                let targetId = '';
+                for (let pr of pairResults) {
+                    let found = pr.personDiffs.find(pd => pd.name === name);
+                    if (found) {
+                        targetId = 'person-diff-' + pr.fromVersion + '-' + pr.toVersion + '-' + encodeURIComponent(name).replace(/%/g, '');
+                        break;
+                    }
+                }
+                linksHtml += `<a class="affected-person-link" href="#${targetId}" data-target="${targetId}">${name}</a>`;
+            }
+            affectedPersonsList.innerHTML = linksHtml;
+
+            // 綁定點擊事件（平滑滾動）
+            affectedPersonsList.querySelectorAll('.affected-person-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    let targetId = link.dataset.target;
+                    let targetEl = document.getElementById(targetId);
+                    if (targetEl) {
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        // 短暫高亮
+                        targetEl.style.transition = 'background-color 0.3s';
+                        targetEl.style.backgroundColor = '#fff3cd';
+                        setTimeout(() => { targetEl.style.backgroundColor = ''; }, 1500);
+                    }
+                });
+            });
+        } else {
+            affectedPersonsSection.style.display = 'none';
+        }
     }
 
     // ============================================================
-    //  渲染文字差異報告
+    //  渲染文字差異報告（每個區塊帶有 id 供跳轉）
     // ============================================================
     function renderTextDiff(pairResults) {
         let html = '';
@@ -538,7 +584,6 @@
                 continue;
             }
 
-            // 人員增減
             if (pr.personAdded.length > 0) {
                 html += `<div class="diff-line"><span class="tag-added">新增人員</span> ${pr.personAdded.join('、')}</div>`;
             }
@@ -546,7 +591,6 @@
                 html += `<div class="diff-line"><span class="tag-removed">移除人員</span> ${pr.personRemoved.join('、')}</div>`;
             }
 
-            // 每個人的差異
             for (let pd of pr.personDiffs) {
                 let personChanges = [];
                 for (let d of pd.diffs) {
@@ -564,7 +608,8 @@
                     }
                 }
                 if (personChanges.length > 0) {
-                    html += `<div class="diff-line"><span class="person-name">${pd.name}</span>：<br>`;
+                    let personId = 'person-diff-' + pr.fromVersion + '-' + pr.toVersion + '-' + encodeURIComponent(pd.name).replace(/%/g, '');
+                    html += `<div class="diff-line person-diff-block" id="${personId}"><span class="person-name">${pd.name}</span>：<br>`;
                     for (let c of personChanges) {
                         html += `&nbsp;&nbsp;• ${c}<br>`;
                     }
@@ -581,6 +626,21 @@
 
         textDiffContainer.innerHTML = html;
     }
+
+    // ============================================================
+    //  回到上面按鈕
+    // ============================================================
+    window.addEventListener('scroll', () => {
+        if (window.scrollY > 300) {
+            backToTopBtn.classList.add('show');
+        } else {
+            backToTopBtn.classList.remove('show');
+        }
+    });
+
+    backToTopBtn.addEventListener('click', () => {
+        summaryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
 
     // ============================================================
     //  錯誤處理
@@ -610,28 +670,6 @@
         resultSection.style.display = 'none';
         hideError();
         window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-
-    // ============================================================
-    //  複製本頁代碼按鈕
-    // ============================================================
-    function addFloatCopyButton() {
-        let btn = document.createElement('button');
-        btn.innerHTML = '<i class="bi bi-clipboard"></i> 複製本頁代碼';
-        btn.className = 'float-copy-btn';
-        btn.onclick = () => {
-            let code = document.documentElement.outerHTML;
-            navigator.clipboard.writeText(code).then(() => {
-                let noti = document.getElementById('copyNotification');
-                noti.classList.add('show');
-                setTimeout(() => noti.classList.remove('show'), 1500);
-            }).catch(() => alert('複製失敗，請手動選擇複製'));
-        };
-        document.body.appendChild(btn);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        addFloatCopyButton();
     });
 </script>
 </body>
