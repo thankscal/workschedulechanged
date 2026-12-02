@@ -48,7 +48,8 @@
         .back-to-top-btn { position: fixed; bottom: 30px; right: 30px; z-index: 9998; width: 50px; height: 50px; border-radius: 50%; background-color: #4361ee; color: white; border: none; box-shadow: 0 4px 12px rgba(67,97,238,0.4); cursor: pointer; display: none; align-items: center; justify-content: center; font-size: 22px; transition: all 0.3s; }
         .back-to-top-btn:hover { background-color: #2b4bdf; transform: translateY(-3px); }
         .back-to-top-btn.show { display: flex; }
-        .person-diff-block { scroll-margin-top: 20px; }
+        .person-diff-block { scroll-margin-top: 20px; transition: background-color 0.4s; border-radius: 8px; padding: 6px 8px; }
+        .person-diff-block.highlighted { background-color: #fff3cd !important; border-left: 4px solid #ffc107; }
         @media (max-width: 768px) {
             .stat-box { padding: 8px 12px; min-width: 70px; }
             .stat-number { font-size: 1.2rem; }
@@ -144,7 +145,7 @@
             <div id="affectedPersonsSection" style="display: none;">
                 <hr class="my-3">
                 <h5><i class="bi bi-people-fill"></i> 本次受影響人員</h5>
-                <p class="text-muted small mb-2">點擊人名可跳至下方該人員的詳細變更位置</p>
+                <p class="text-muted small mb-2">點擊人名可跳至下方該人員的詳細變更位置（該區塊會持續亮起，直到您點擊其他人名或回到上面）</p>
                 <div id="affectedPersonsList"></div>
             </div>
         </div>
@@ -263,6 +264,7 @@
     // ============================================================
     let schedules = { 1: null, 2: null, 3: null };
     let fileNames = { 1: '', 2: '', 3: '' };
+    let currentHighlightedId = null; // 目前持續高亮的人員區塊 id
 
     // ============================================================
     //  UI 元素
@@ -353,6 +355,7 @@
 
         resultSection.style.display = 'none';
         loadingSpinner.style.display = 'block';
+        clearAllHighlights();
 
         setTimeout(() => {
             try {
@@ -479,6 +482,16 @@
     }
 
     // ============================================================
+    //  清除所有高亮
+    // ============================================================
+    function clearAllHighlights() {
+        document.querySelectorAll('.person-diff-block.highlighted').forEach(el => {
+            el.classList.remove('highlighted');
+        });
+        currentHighlightedId = null;
+    }
+
+    // ============================================================
     //  渲染整體摘要（含受影響人員名單）
     // ============================================================
     function renderSummary(totalStats, pairResults) {
@@ -519,7 +532,7 @@
 
         summaryDetail.innerHTML = detailHtml;
 
-        // 收集所有受影響人員（有差異的人）
+        // 收集所有受影響人員
         let affectedSet = new Set();
         for (let pr of pairResults) {
             for (let pd of pr.personDiffs) {
@@ -532,7 +545,6 @@
             affectedPersonsSection.style.display = 'block';
             let linksHtml = '';
             for (let name of affectedList) {
-                // 找到該人員在第一個有差異的版本對中的位置，作為跳轉目標
                 let targetId = '';
                 for (let pr of pairResults) {
                     let found = pr.personDiffs.find(pd => pd.name === name);
@@ -545,18 +557,20 @@
             }
             affectedPersonsList.innerHTML = linksHtml;
 
-            // 綁定點擊事件（平滑滾動）
+            // 綁定點擊事件（平滑滾動 + 恆亮）
             affectedPersonsList.querySelectorAll('.affected-person-link').forEach(link => {
                 link.addEventListener('click', (e) => {
                     e.preventDefault();
                     let targetId = link.dataset.target;
                     let targetEl = document.getElementById(targetId);
                     if (targetEl) {
+                        // 先清除所有高亮
+                        clearAllHighlights();
+                        // 滾動到目標
                         targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        // 短暫高亮
-                        targetEl.style.transition = 'background-color 0.3s';
-                        targetEl.style.backgroundColor = '#fff3cd';
-                        setTimeout(() => { targetEl.style.backgroundColor = ''; }, 1500);
+                        // 加上恆亮 class
+                        targetEl.classList.add('highlighted');
+                        currentHighlightedId = targetId;
                     }
                 });
             });
@@ -566,7 +580,7 @@
     }
 
     // ============================================================
-    //  渲染文字差異報告（每個區塊帶有 id 供跳轉）
+    //  渲染文字差異報告
     // ============================================================
     function renderTextDiff(pairResults) {
         let html = '';
@@ -628,7 +642,7 @@
     }
 
     // ============================================================
-    //  回到上面按鈕
+    //  回到上面按鈕（同時清除高亮）
     // ============================================================
     window.addEventListener('scroll', () => {
         if (window.scrollY > 300) {
@@ -639,6 +653,7 @@
     });
 
     backToTopBtn.addEventListener('click', () => {
+        clearAllHighlights();
         summaryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
@@ -668,6 +683,7 @@
         }
         compareBtn.disabled = true;
         resultSection.style.display = 'none';
+        clearAllHighlights();
         hideError();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     });
